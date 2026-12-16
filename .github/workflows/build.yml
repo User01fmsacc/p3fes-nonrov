@@ -40,7 +40,7 @@ jobs:
 
       - name: Configure game
         shell: pwsh
-        run: cmake --preset clangcl-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
+        run: cmake --preset clangcl-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt -DCMAKE_CXX_FLAGS="-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
 
       - name: Build game
         shell: pwsh
