@@ -24,18 +24,22 @@ jobs:
           New-Item -ItemType Directory -Force -Path extracted/disc | Out-Null
           Copy-Item assets/SLUS_216.21 extracted/disc/SLUS_216.21
 
-      - name: Configure
+      - name: Configure recompiler
         shell: pwsh
-        run: cmake --preset msvc-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
+        run: cmake --preset msvc-x64-release -B build/recomp
 
       - name: Build recompiler
         shell: pwsh
-        run: cmake --build build/ci --target p3fes_recomp
+        run: cmake --build build/recomp --target p3fes_recomp
 
       - name: Generate recompiled program
         shell: pwsh
         run: |
-          build/ci/bin/p3fes_recomp.exe --elf extracted/disc/SLUS_216.21 --functions symbols/functions.json --chunks symbols/function_chunks.txt --jumptables symbols/jumptables.json --out recomp/generated --replace game/replaced.txt
+          build/recomp/bin/p3fes_recomp.exe --elf extracted/disc/SLUS_216.21 --functions symbols/functions.json --chunks symbols/function_chunks.txt --jumptables symbols/jumptables.json --out recomp/generated --replace game/replaced.txt
+
+      - name: Configure game
+        shell: pwsh
+        run: cmake --preset msvc-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
 
       - name: Build game
         shell: pwsh
