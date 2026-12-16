@@ -1,0 +1,49 @@
+name: Build non-ROV P3FES
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Fetch private game ELF
+        shell: pwsh
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$env:ASSETS_TOKEN@github.com/User01fmsacc/p3fes-assets.git" assets
+          New-Item -ItemType Directory -Force -Path extracted/disc | Out-Null
+          Copy-Item assets/SLUS_216.21 extracted/disc/SLUS_216.21
+
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset msvc-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
+
+      - name: Build recompiler
+        shell: pwsh
+        run: cmake --build build/ci --target p3fes_recomp
+
+      - name: Generate recompiled program
+        shell: pwsh
+        run: |
+          build/ci/bin/p3fes_recomp.exe --elf extracted/disc/SLUS_216.21 --functions symbols/functions.json --chunks symbols/function_chunks.txt --jumptables symbols/jumptables.json --out recomp/generated --replace game/replaced.txt
+
+      - name: Build game
+        shell: pwsh
+        run: cmake --build build/ci
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3fes-nonrov
+          path: build/ci/bin/p3fes.exe
+          if-no-files-found: error
