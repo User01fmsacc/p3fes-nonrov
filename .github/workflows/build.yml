@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -39,11 +40,11 @@ jobs:
 
       - name: Configure game
         shell: pwsh
-        run: cmake --preset msvc-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
+        run: cmake --preset clangcl-x64-release -B build/ci -DP3FES_RECOMP_GENERATED=ON -DP3FES_LINKCHECK_RT=rt
 
       - name: Build game
         shell: pwsh
-        run: cmake --build build/ci
+        run: cmake --build build/ci --target p3fes
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
