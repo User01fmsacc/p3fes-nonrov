@@ -128,7 +128,7 @@ void CdvdfsvServer::state(StateIo& io, IopCore& /*core*/) {
     bool has = pending_.has_value();
     io(has);
     if (has) {
-        if (io.loading()) pending_.emplace();
+        if (io.loading()) pending_.emplace(Pending{});
         Pending& p = *pending_;
         io(p.ticket, p.kind, p.lsn, p.sectors, p.paddr, p.remain_ee, p.readpos_ee, p.staged, p.staging, p.deadline);
     } else if (io.loading()) {
